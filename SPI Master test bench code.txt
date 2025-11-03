@@ -1,0 +1,45 @@
+`timescale 1ns / 1ps
+
+module tb_spi_gate;
+
+    reg clk, rst, start;
+    reg miso;
+    wire mosi, sclk, cs;
+    wire [7:0] miso_data;
+
+    // Instantiate Master
+    spi_master_gate uut_master (
+        .clk(clk),
+        .rst(rst),
+        .start(start),
+        .mosi_data(8'b11001100),
+        .miso_data(miso_data),
+        .miso(miso),
+        .mosi(mosi),
+        .sclk(sclk),
+        .cs(cs)
+    );
+
+    // Instantiate Slave
+    spi_slave_gate uut_slave (
+        .sclk(sclk),
+        .cs(cs),
+        .mosi(mosi),
+        .miso(miso)
+    );
+
+    // Clock generation
+    initial clk = 0;
+    always #5 clk = ~clk; // 100 MHz clock
+
+    initial begin
+        rst = 1; start = 0;
+        #20 rst = 0;
+        #50 start = 1;
+        #10 start = 0;
+        #2000;
+        $display("Received data: %b", miso_data);
+        $finish;
+    end
+
+endmodule

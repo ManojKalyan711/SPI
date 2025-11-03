@@ -1,0 +1,48 @@
+`timescale 1ns / 1ps
+//////////////////////////////////////////////////////////////////////////////////
+// Company: 
+// Engineer: 
+// 
+// Design Name: SPI Slave Top
+// Target Device: ZedBoard (XC7Z020)
+// Description: Top-level wrapper connecting spi_slave to board pins and LEDs
+//////////////////////////////////////////////////////////////////////////////////
+
+module top_spi_slave (
+    input  wire        clk,        // 100 MHz system clock from board
+    input  wire        reset_n,    // Active-low reset (pushbutton)
+    input  wire        SCLK,       // SPI clock from master
+    input  wire        SS,         // Slave Select (active low)
+    input  wire        MOSI,       // Master Out Slave In
+    output wire        MISO,       // Master In Slave Out
+    output wire [7:0]  LD          // LEDs to show received data
+);
+    
+    // Internal signals
+    wire [7:0] miso_data;
+    wire        done;
+
+    // Data the slave sends back (for testing, pattern 0x5A)
+    reg  [7:0] mosi_data_reg = 8'h5A;
+
+    // Instantiate SPI slave
+    spi_slave u_spi_slave (
+        .clk(clk),
+        .reset_n(reset_n),
+        .SCLK(SCLK),
+        .SS(SS),
+        .MOSI(MOSI),
+        .MISO(MISO),
+        .miso_data(miso_data),
+        .mosi_data(mosi_data_reg),
+        .done(done)
+    );
+
+    // Show received data on LEDs
+    assign LD = miso_data;
+    
+
+    // Optionally blink LED0 when done
+    // assign LD[0] = done;
+
+endmodule
